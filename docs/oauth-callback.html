@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TikTok OAuth Callback</title>
+<style>
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:720px;margin:60px auto;padding:0 20px;line-height:1.7;color:#222}
+  h1{color:#0047AB}
+  .code-box{background:#f3f4f6;border:2px solid #0ABAB5;border-radius:8px;padding:20px;font-family:monospace;font-size:13px;word-break:break-all;margin:20px 0}
+  button{background:#0047AB;color:#fff;border:0;padding:12px 24px;font-size:16px;border-radius:8px;cursor:pointer}
+  button:hover{background:#003380}
+  .ok{color:#078884;font-weight:700}
+  .err{color:#D9480F;font-weight:700}
+</style>
+</head>
+<body>
+<h1>TikTok OAuth Callback</h1>
+<p id="status">処理中...</p>
+<div id="code-section" style="display:none">
+  <p>下記の <strong>code</strong> をコピーして、 ターミナルに貼り付けてください:</p>
+  <div class="code-box" id="code-text"></div>
+  <button onclick="copyCode()">クリップボードにコピー</button>
+  <p id="copy-status"></p>
+  <p><small>ブラウザは閉じて構いません。</small></p>
+</div>
+<div id="error-section" style="display:none">
+  <p class="err" id="error-text"></p>
+</div>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  const error = params.get('error');
+  const state = params.get('state');
+  if (code) {
+    document.getElementById('status').innerHTML = '<span class="ok">✓ 認可成功</span>';
+    document.getElementById('code-text').textContent = code;
+    document.getElementById('code-section').style.display = 'block';
+  } else if (error) {
+    document.getElementById('status').innerHTML = '<span class="err">✗ 認可エラー</span>';
+    document.getElementById('error-text').textContent = error + ': ' + (params.get('error_description') || '');
+    document.getElementById('error-section').style.display = 'block';
+  } else {
+    document.getElementById('status').innerHTML = 'このページは TikTok OAuth のコールバック用です。';
+  }
+  function copyCode() {
+    navigator.clipboard.writeText(code).then(() => {
+      document.getElementById('copy-status').innerHTML = '<span class="ok">✓ コピーしました</span>';
+    });
+  }
+</script>
+</body>
+</html>
